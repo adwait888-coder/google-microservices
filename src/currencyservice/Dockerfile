@@ -12,14 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf AS builder
+FROM node:24.20.0-bookworm-slim AS builder
 
-# Some packages (e.g. @google-cloud/profiler) require additional
-# deps for post-install scripts
-RUN apk add --update --no-cache \
-    python3 \
-    make \
-    g++
+# Fallback toolchain, in case a native module (e.g. pprof from
+# @google-cloud/profiler) has no prebuilt binary and must be compiled.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /usr/src/app
 
@@ -27,17 +26,13 @@ COPY package*.json ./
 
 RUN npm install --omit=dev
 
-FROM node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf
-
-ENV NODE_ENV=production
+FROM node:24.20.0-bookworm-slim
 
 WORKDIR /usr/src/app
 
-COPY --from=builder --chown=node:node /usr/src/app/node_modules ./node_modules
+COPY --from=builder /usr/src/app/node_modules ./node_modules
 
-COPY --chown=node:node . .
-
-USER node
+COPY . .
 
 EXPOSE 7000
 

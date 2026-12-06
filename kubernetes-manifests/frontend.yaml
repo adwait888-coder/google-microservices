@@ -35,6 +35,8 @@ spec:
         runAsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
+     imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: server
           securityContext:
@@ -44,7 +46,7 @@ spec:
                 - ALL
             privileged: false
             readOnlyRootFilesystem: true
-          image: frontend
+          image: ghcr.io/adwait888-coder/frontend:latest
           ports:
           - containerPort: 8080
           readinessProbe:

@@ -37,6 +37,8 @@ spec:
         runAsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
+    imagePullSecrets:
+        - name: ghcr-secret
       initContainers:
       - command:
         - /bin/sh
@@ -77,7 +79,7 @@ spec:
               - ALL
           privileged: false
           readOnlyRootFilesystem: true
-        image: loadgenerator
+        image: ghcr.io/adwait888-coder/loadgenerator:latest
         env:
         - name: FRONTEND_ADDR
           value: "frontend:80"

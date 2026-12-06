@@ -34,6 +34,8 @@ spec:
         runAsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
+     imagePullSecrets:
+        - name: ghcr-secret
       containers:
       - name: server
         securityContext:
@@ -43,7 +45,7 @@ spec:
               - ALL
           privileged: false
           readOnlyRootFilesystem: true
-        image: paymentservice
+        image: ghcr.io/adwait888-coder/paymentservice:latest
         ports:
         - containerPort: 50051
         env:

@@ -34,6 +34,9 @@ spec:
         runAsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
       - name: server
         securityContext:
@@ -43,7 +46,7 @@ spec:
               - ALL
           privileged: false
           readOnlyRootFilesystem: true
-        image: adservice
+        image:ghcr.io/adwait888-coder/adservice
         ports:
         - containerPort: 9555
         env:

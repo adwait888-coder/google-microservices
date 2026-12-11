@@ -1,0 +1,61 @@
+pipeline {
+    agent {
+        kubernetes {
+            label 'dind-build-pod'
+        }
+    }
+
+    options {
+        
+        buildDiscarder(logRotator(numToKeepStr: '5', artifactNumToKeepStr: '2'))
+    }
+
+    stages {
+        stage('checkout') {
+            steps {
+                git url: 'https://github.com/adwait888-coder/google-microservices', branch: 'main'
+            }
+        }
+
+        stage('build') {
+            steps {
+                container('dind') {
+                    sh '''
+                        echo "Waiting for Docker daemon to start..."
+
+                        dockerd-entrypoint.sh > /dev/null 2>&1 &
+
+                        until docker info > /dev/null 2>&1; do
+                            echo "Waiting for docker daemon..."
+                            sleep 2
+                        done
+
+                        echo "Docker daemon is up and running!"
+                        docker --version
+
+                        mkdir -p images
+
+                        for dir in src/*/; do
+                            if [ -f "${dir}Dockerfile" ]; then
+                                SERVICE_NAME=$(basename "${dir}")
+                                echo "Building image for: ${SERVICE_NAME}"
+                                docker build -t "${SERVICE_NAME}:latest" "${dir}"
+
+                                echo "Saving image: ${SERVICE_NAME}"
+                                docker save "${SERVICE_NAME}:latest" | gzip > "images/${SERVICE_NAME}.tar.gz"
+                            fi
+                        done
+
+                        ls -lh images
+                    '''
+                }
+            }
+        }
+
+        stage('archive') {
+            steps {
+                archiveArtifacts artifacts: 'images/*.tar.gz', fingerprint: true
+            }
+        }
+    }
+}

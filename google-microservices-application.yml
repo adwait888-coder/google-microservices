@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: online-boutique
+  namespace: gitops # Namespace where Argo CD is installed
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/adwait888-coder/google-microservices
+    targetRevision: main
+    path: kubernetes-manifests # Folder in your repository containing the YAML files
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: online-boutique # Namespace where the microservices will be deployed
+  syncPolicy:
+    automated:
+      prune: true # Resources removed from Git are also deleted from the cluster
+      selfHeal: true # Manual changes in the cluster are reverted to match Git
+    syncOptions:
+    - CreateNamespace=true
